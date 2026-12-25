@@ -7,50 +7,26 @@ It allows sending values from qToggleServer to [ThingSpeak](https://thingspeak.c
 
 ## Install
 
-Install using pip:
-
-    pip install qtoggleserver-thingspeak
+Install the `qtoggleserver-thingspeak` package as shown in
+[Add-ons](https://github.com/qtoggle/qtoggleserver/wiki/Add-ons#installation), then restart qToggleServer.
 
 
 ## Usage
 
-You'll need to register your account on [ThingSpeak](https://thingspeak.com/), if you haven't done it already. After
-creating a new channel, you'll find a *write API key*; copy it and use it in the configuration below.
+You'll need an account on [ThingSpeak](https://thingspeak.com/), with a channel. The page of the channel shows its
+_Write API Key_.
 
+In qToggleServer, open _Event Handlers_, choose _Add Event Handler_ and pick _ThingSpeak_ as the driver. The form
+describes each field.
 
-##### `qtoggleserver.conf:`
-``` ini
-...
-event_handlers = [
-    ...
-    {
-        driver = "qtoggleserver.thingspeak.ThingSpeakEventHandler"
-        api_key = "FJ3U5TL443012EF7"
-        fields = {
-            "first_port_id" = 1     # association between port id and ThingSpeak field number
-            "second_port_id" = 2
-        }
-        min_period = 5              # don't specify both min_period and period!
-        period = 10
-        ...
-    }
-    ...
-]
-...
-```
+_Fields_ tells which port goes to which of the 8 fields of the channel. There's no field for the channel itself, since
+the API key belongs to one channel only.
 
-The `fields` option associates a port to one of the 8 available ThinkSpeak channel fields. The channel is indirectly
-identified by the API key, so there's no direct reference to its id in the configuration. Make sure you're using double
-quotes around port ids in `fields` mapping; ports containing dots in their id will break the configuration otherwise.
+Set either _Period_ or _Minimum Period_, but not both:
 
-The optional `min_period` field, if specified, will gather samples from given ports during a period of specified
-seconds. The following value change event will simply push gathered samples, together, to ThingSpeak. Only values
-that have changed during this time window will be pushed.
+ * With a _Period_, the last values of all ports are sent regularly, even if they haven't changed.
+ * With a _Minimum Period_, values are sent when they change. Those that change sooner than this after the last sending
+   wait for the first change that comes later, and go together with it.
 
-The optional `period` field, if specified, indicates a fixed sampling period, in seconds. Given ports will be sampled
-with regular cadence. The last port value at the moment of sampling will be sent to ThingSpeak.
-
-You must specify one and only one of `min_period` and `period`, depending on the desired behavior.  
-
-For advanced event filtering, see
-[Filter Event Handlers](https://github.com/qtoggle/qtoggleserver/wiki/Filter-Event-Handlers).
+See [Event Handlers](https://github.com/qtoggle/qtoggleserver/wiki/Event-Handlers) for more about filters. They only
+matter with a _Minimum Period_.
